@@ -1,34 +1,36 @@
 def leer_opcion():
     opcionValida = 0
     while opcionValida < 1 or opcionValida > 6:
-        entrada = input("Ingrese opcion:")
+        entrada = input("Ingrese opción: ").strip()
         try:
             opcionIngresada = int(entrada)
             if opcionIngresada < 1 or opcionIngresada > 6:
-                print("Debe seleccionar una opcion valida")
+                print("Debe seleccionar una opción válida")
             else:
                 opcionValida = opcionIngresada
         except ValueError:
-            print("Debe seleccionar una opcion valida")
+            print("Debe seleccionar una opción válida")
     return opcionValida
 
 
 def buscar_codigo(diccionario, codigo):
+    codigoBuscado = codigo.strip().upper()
     for clave in diccionario:
-        if clave == codigo:
+        if clave.upper() == codigoBuscado:
             return True
     return False
 
 
 def unidades_categoria(herramientas, bodega, categoria):
+    categoriaBuscada = categoria.strip().lower()
     totalUnidades = 0
 
     for codigoHerramienta, datos in herramientas.items():
-        if datos[1] == categoria:
+        if datos[1].lower() == categoriaBuscada:
             if codigoHerramienta in bodega:
                 totalUnidades += bodega[codigoHerramienta][1]
 
-    print(f"El total de unidades disponibles es:{totalUnidades}")
+    print(f"El total de unidades disponibles es: {totalUnidades}")
 
 
 def busqueda_precio(herramientas, bodega, p_min, p_max):
@@ -43,22 +45,28 @@ def busqueda_precio(herramientas, bodega, p_min, p_max):
                 nombreHerramienta = herramientas[codigoHerramienta][0]
                 resultados.append(f"{nombreHerramienta}--{codigoHerramienta}")
 
+    resultados.sort()
+
     if len(resultados) == 0:
-        print("No hay herramientas en ese rango de precios")
+        print("No hay herramientas en ese rango de precios.")
     else:
         print(f"Las herramientas encontradas son: {resultados}")
 
 
 def actualizar_precio(bodega, codigo, nuevo_precio):
-    if not buscar_codigo(bodega, codigo):
+    codigoNormalizado = codigo.strip().upper()
+    if not buscar_codigo(bodega, codigoNormalizado):
         return False
 
-    bodega[codigo][0] = nuevo_precio
-    return True
+    for clave in list(bodega.keys()):
+        if clave.upper() == codigoNormalizado:
+            bodega[clave][0] = nuevo_precio
+            return True
+    return False
 
 
 def validar_texto_no_vacio(valor):
-    return isinstance(valor, str) and valor != ""
+    return isinstance(valor, str) and valor.strip() != ""
 
 
 def validar_codigo(valor):
@@ -86,7 +94,7 @@ def validar_pais_origen(valor):
 
 
 def validar_es_electrica(valor):
-    return isinstance(valor, str) and valor in ("s", "n")
+    return isinstance(valor, str) and valor.strip().lower() in ("s", "n")
 
 
 def validar_precio(valor):
@@ -110,27 +118,33 @@ def agregar_herramienta(
     precio,
     unidades,
 ):
-    if buscar_codigo(herramientas, codigo) or buscar_codigo(bodega, codigo):
+    codigoLimpio = codigo.strip().upper()
+    if buscar_codigo(herramientas, codigoLimpio) or buscar_codigo(bodega, codigoLimpio):
         return False
 
-    herramientas[codigo] = [
-        nombre,
-        categoria,
-        subcategoria,
-        marca,
-        pais_origen,
+    herramientas[codigoLimpio] = [
+        nombre.strip(),
+        categoria.strip(),
+        subcategoria.strip(),
+        marca.strip(),
+        pais_origen.strip(),
         es_electrica,
     ]
-    bodega[codigo] = [precio, unidades]
+    bodega[codigoLimpio] = [precio, unidades]
     return True
 
 
 def eliminar_herramienta(herramientas, bodega, codigo):
-    if not buscar_codigo(herramientas, codigo):
+    codigoLimpio = codigo.strip().upper()
+    if not buscar_codigo(herramientas, codigoLimpio):
         return False
 
-    del herramientas[codigo]
-    del bodega[codigo]
+    for clave in list(herramientas.keys()):
+        if clave.upper() == codigoLimpio:
+            del herramientas[clave]
+    for clave in list(bodega.keys()):
+        if clave.upper() == codigoLimpio:
+            del bodega[clave]
     return True
 
 
@@ -184,7 +198,7 @@ while opcionMenu != 6:
                     print("Debe ingresar valores enteros")
                 else:
                     if precioMinimo < 0 or precioMaximo < 0 or precioMinimo > precioMaximo:
-                        print("El precio minimo debe ser mayor o igual a cero y menor o igual al precio maximo")
+                        print("El precio mínimo debe ser mayor o igual a cero y menor o igual al precio máximo")
                     else:
                         rangoValido = True
 
@@ -193,7 +207,7 @@ while opcionMenu != 6:
         case 3:
             repetirActualizacion = "s"
             while repetirActualizacion == "s":
-                codigoActualizar = input("Ingrese código de la herramienta: ")
+                codigoActualizar = input("Ingrese código de la herramienta: ").strip().upper()
                 try:
                     nuevoPrecio = int(input("Ingrese nuevo precio: "))
                 except ValueError:
@@ -210,7 +224,7 @@ while opcionMenu != 6:
 
                 respuestaValida = False
                 while not respuestaValida:
-                    repetirActualizacion = input("¿Desea actualizar otro precio (s/n)?: ")
+                    repetirActualizacion = input("¿Desea actualizar otro precio (s/n)?: ").strip().lower()
                     if repetirActualizacion in ("s", "n"):
                         respuestaValida = True
                     else:
@@ -253,7 +267,7 @@ while opcionMenu != 6:
                     elif not validar_unidades(unidadesNuevas):
                         print("Las unidades deben ser mayores o iguales a cero.")
                     else:
-                        esElectricaBool = electricaTexto == "s"
+                        esElectricaBool = electricaTexto.strip().lower() == "s"
                         agregada = agregar_herramienta(
                             herramientas,
                             bodega,
@@ -273,7 +287,7 @@ while opcionMenu != 6:
                             print("El código ya existe")
 
         case 5:
-            codigoEliminar = input("Ingrese código de la herramienta: ")
+            codigoEliminar = input("Ingrese código de la herramienta: ").strip().upper()
             eliminada = eliminar_herramienta(herramientas, bodega, codigoEliminar)
             if eliminada:
                 print("Herramienta eliminada")
